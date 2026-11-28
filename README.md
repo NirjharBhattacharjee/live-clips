@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.gif" alt="live-clips: a playhead sweeps a waveform and boxes the spoken stretches between pauses" width="720"></p>
+
 # live-clips
 
 A Claude Code skill that cuts a long live-stream recording (screen plus webcam, Bangla and English, sometimes with music under the voice) into horizontal long-form videos, using the [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird) MCP.
