@@ -1,4 +1,6 @@
-<p align="center"><img src="logo.gif" alt="live-clips: a playhead sweeps a waveform and boxes the spoken stretches between pauses" width="720"></p>
+<p align="center">
+  <img src="assets/logo.svg" alt="live-clips: your live stream, cut into videos that tell a story" width="760">
+</p>
 
 # live-clips
 
