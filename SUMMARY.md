@@ -13,7 +13,7 @@ One stream recording, about an hour, screen plus webcam, spoken in mixed Bangla 
 7. **Topic split.** One video kept ending abruptly because it ran into the next topic. It became two videos.
 8. **Story arc.** The streamer asked for problem → buildup → conclusion → resolution. All 16 videos were replanned, with the opening line of every step written down before cutting. Length went past three minutes with the streamer's agreement ("content needs to be good").
 9. **Review.** A technical pass (loudness, black and frozen frames) and four reviewer agents checked every edge and join. Nine videos were re-cut for a clipped first word, a dangling last phrase or an opening that needed the previous video.
-10. **Verdict.** The streamer liked one long video out of six, and none of the others. On that one they asked for: jump cuts of them doing the work in the terminal, the permission-prompt wait removed, and the backstory moved from the opening to the end.
+10. **Verdict.** The streamer liked one long video out of six, and none of the others. On that one they asked for: jump cuts of them doing the work in the terminal, the permission-prompt wait removed, and the backstory moved from the opening to the end. They also asked for the jump cuts to show shell commands, not editor typing, and for a small on-screen correction of a number they misspoke. The skill was narrowed to long-form, with that video as its reference.
 
 ## What was delivered
 

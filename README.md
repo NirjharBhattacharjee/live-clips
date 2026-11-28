@@ -1,6 +1,6 @@
 # live-clips
 
-A Claude Code skill that cuts a long live-stream recording (screen plus webcam, Bangla and English, sometimes with music under the voice) into horizontal long-form videos and vertical shorts, using the [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird) MCP.
+A Claude Code skill that cuts a long live-stream recording (screen plus webcam, Bangla and English, sometimes with music under the voice) into horizontal long-form videos, using the [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird) MCP.
 
 It makes plain clips that tell a story: whole sentences, normal speed, no zooms, cards or captions.
 
@@ -16,10 +16,10 @@ Needs ffmpeg and the mockingbird MCP. Bangla transcription and music separation 
 
 ## What's in it
 
-- [SKILL.md](SKILL.md): the workflow. Brief → transcription → music → story arc → cut rules → style → shorts layout → packaging → review, and a table of every approach that was rejected.
+- [SKILL.md](SKILL.md): the workflow. Brief → transcription → music → story arc → cut rules → style → packaging → review, the one approved edit as a reference, and a table of every approach that was rejected.
 - `scripts/silences.sh`: list the pauses in a recording.
 - `scripts/snap.py`: snap rough clip ranges onto sentence pauses, trim dead air, write mockingbird projects. `snap.py --test` checks it.
-- `scripts/stack_short.sh`: 16:9 clip to a 9:16 short with the full screen on top and the webcam below.
+- `scripts/stack_short.sh`: parked. A 9:16 stack with the full screen on top and the webcam below, kept for when shorts are covered.
 - `scripts/demucs_mix.sh`: pull stream music down under the voice and set -14 LUFS.
 - [SUMMARY.md](SUMMARY.md): the editing session the skill came from.
 
@@ -29,8 +29,8 @@ The first version of this edit was what an AI editor does by default: tight paus
 
 The fixes became the rules: transcribe in the language spoken, read it all and write down the message and emotion first, plan each video as problem → buildup → conclusion → resolution, cut only between sentences, and leave the footage alone.
 
-Only one of the first six long videos was approved, so the skill is long-form first and the shorts section is marked provisional. It gets updated as the editing continues.
+Only one of the first six long videos was approved, so the skill is long-form only and that video is its reference edit. It gets updated as the editing continues.
 
 ## Status
 
-Work in progress. Long-form is tested on one stream; shorts are not yet approved by anyone.
+Work in progress. Long-form is tested on one stream. Shorts are not yet covered.

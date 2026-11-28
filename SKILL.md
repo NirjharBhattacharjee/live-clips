@@ -1,15 +1,13 @@
 ---
 name: live-clips
-description: Cut a long live-stream recording or VOD (screen plus webcam, Bangla and English or any mixed-language talk, possibly with background music) into horizontal long-form videos and vertical shorts with the mockingbird MCP. Use when the user asks to cut clips, highlights, videos or shorts from a live stream, a stream recording, a VOD or a long screen recording with a webcam, or says "clip my stream".
+description: Cut a long live-stream recording or VOD (screen plus webcam, Bangla and English or any mixed-language talk, possibly with background music) into horizontal long-form videos with the mockingbird MCP. Use when the user asks to cut clips, highlights or videos from a live stream, a stream recording, a VOD or a long screen recording with a webcam, or says "clip my stream". Long-form only for now; shorts are not yet covered.
 ---
 
 # live-clips
 
 Turn one long stream recording into finished videos that sound like the streamer telling a story, not like a clip farm. Every rule here came from a real editing session where the streamer rejected the opposite. When a rule seems too strict, read "What users hate" at the end before bending it.
 
-Status of each part:
-- **Long-form: proven.** The one video the streamer liked was made this way, then tuned with the feedback in "What the streamer liked".
-- **Shorts: provisional.** The layout fixed the framing complaint, but no short has been approved yet. Offer shorts, don't assume them.
+**Scope: long-form only.** Of the first batch of videos the streamer approved exactly one. That video is the template ("The reference edit" below); the others are counter-examples. Shorts are not yet covered.
 
 Needs: the mockingbird MCP, ffmpeg, and for Bangla or music the two one-time setups below. Paths below use `<source>` for the recording, `<work>` for a working folder and `<out>` for the delivery folder.
 
@@ -65,11 +63,11 @@ A plain filter chain (EQ, gate, denoise) only gets about 5 dB of separation. Don
 
 ## 4. Story arc
 
-Every video, long or short, is planned as four steps before any cutting:
+Every video is planned as four steps before any cutting:
 
 **PROBLEM → BUILDUP → CONCLUSION → RESOLUTION**
 
-- **Problem:** the tension or question, in the streamer's words. This is the opening.
+- **Problem:** the tension or question, in the streamer's words.
 - **Buildup:** the story, the demo, the evidence.
 - **Conclusion:** the point it was all heading to.
 - **Resolution:** what they do about it, or what's next. The video ends on a finished thought.
@@ -79,7 +77,7 @@ Write the plan to `<work>/arcs.md`: for each step, the source range and **the li
 Rules for the plan:
 - One topic per video, built from one or two continuous stretches where possible. Many small pieces feel like a collage.
 - Steps may come from different parts of the stream, but each step must make sense after the one before it. Read the joins aloud in your head: a clip that opens with "that's why…" needs its "that".
-- Don't open on backstory. The streamer asked for the backstory to move to the end when it opened a video. Open on the thing itself.
+- **The arc is the plan, not always the playing order.** When the problem is backstory ("why I'm doing this") and the video is about a thing they built or do, open on the thing itself in one line and play the backstory after the conclusion, just before the resolution. There it explains the promise the video ends on; at the start it holds everything up. Write the playing order in `arcs.md`.
 - A video that needs the previous video to make sense has the wrong opening line.
 
 ## 5. Cut rules
@@ -111,28 +109,9 @@ Plain clips. Normal speed. That's the whole style.
 
 A target such as 3:00 is a guide, not a cap. Content first. To get shorter, drop retakes, rambles and waiting; never drop substance or cut off a thought. If it's still long and still good, let it run and say so in the report.
 
-## 8. Shorts layout (provisional)
+## 8. Shorts
 
-Never crop the screen to fill 9:16. The viewer must see the entire screen.
-
-1080×1920, three layers: a blurred, darkened copy of the screen as the background, the full 16:9 screen at the top, the webcam below it.
-
-```bash
-scripts/stack_short.sh <render>.mp4 <short>.mp4 [cam_crop]
-```
-
-```
-[0:v]split=3[a][b][c];
-[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:2,eq=brightness=-0.25[bg];
-[b]scale=1080:608[scr];
-[c]crop=iw*0.29:ih*0.285:iw*0.705:ih*0.715,scale=1080:-2[cam];
-[bg][scr]overlay=0:290[t];
-[t][cam]overlay=0:918,format=yuv420p[v]
-```
-
-The `crop` on `[c]` is the webcam's box in the source (here bottom-right). Grab a frame with mockingbird `frames`, measure the box, and check a frame of the result: whole face in, nothing of the screen cut off.
-
-A short follows the same arc and cut rules as a long video. It's a complete small story, not a fragment of a long one.
+Not yet covered. If asked for shorts, say so and agree the layout with the streamer first; the one fixed rule so far is that the whole screen stays visible.
 
 ## 9. Packaging
 
@@ -150,14 +129,39 @@ Before reporting anything as done:
 3. Fix everything it flags in one pass, re-render each video once.
 4. Report honestly. If nobody listened to the result, say the checks were transcripts and audio levels, and ask the streamer to play the start and end of each video.
 
+## The reference edit
+
+The one approved video is a walkthrough of a tool the streamer built, about five and a half minutes from a one-hour stream. Its shape, generalised:
+
+| Part | Length | What it is |
+|---|---|---|
+| Opening | ~20 s, one clip | "This is my X, I built it a few days ago": the thing itself, said in one go |
+| Doing | ~40 s, seven clips of 3–9 s | Silent jump cuts of the shell work that sets it up: changing folder, cloning, creating the file, opening the editor, typing two key lines, launching the tool. All marked `"keep"` |
+| Running it | ~15 s, one clip | They run the thing and say what will happen |
+| Explaining | ~2:40, five clips of 18–55 s | One continuous explanation, part by part. Only the waiting between sentences is removed (gaps of 3–12 s) |
+| Backstory | ~1 min, two clips | Why they're doing this, and how they feel about it |
+| What's next | ~25 s, one clip | The promise for the next video |
+
+How the clips were selected:
+- **Kept:** the streamer's own explanation in full, in the order they gave it; the on-screen actions that show the work really being done; the feeling (tired, bored, still building).
+- **Dropped:** permission prompts and waiting; a live mishap that sat inside the waiting; retakes; everything between the setup and the run that wasn't the story.
+- **Cuts fall** only in real pauses in speech. Talking clips are long: half of the runtime is clips over 20 s. Short clips are only ever silent action.
+- **"Using the terminal" means shell commands** (changing folder, cloning, creating files), not just typing in an editor. Find those moments with mockingbird `screen_changes` or `frames` and show each as it completes.
+- **Pacing** comes from the material, quick silent actions against long unbroken talk, never from speed-ups or zooms.
+- **Audio:** the Demucs voice-forward mix (step 3), stream music about 24 dB under the voice.
+- **One piece of text, because they asked:** they misspoke a number, and asked for a small on-screen correction ("8 instances*") over that sentence. A factual correction they request is the only graphic in the video.
+
+Use this shape for build, demo and workflow videos. For other kinds of video there is no approved example yet: follow the rules above, and don't copy the rejected videos' choices (short clips stitched from many places, an opening on context, a tight length).
+
 ## What the streamer liked
 
 Add to this list every time something is approved.
 
-- **Showing the work as jump cuts.** A run of short silent clips of them typing the command, opening the file, starting the tool, then the result. Silent stretches where they are *doing* something on screen are good material.
+- **Showing the work as jump cuts.** A run of short silent clips of shell commands, opening the file, starting the tool, then the result. Silent stretches where they are *doing* something on screen are good material.
 - **Cutting the waiting.** Permission prompts, installs, loading: remove the whole stretch, even if it also removes a live mishap.
 - **Finishing the sentence before a requested cut point.** When they name a time, start at the next sentence boundary after it, not on the exact second.
-- **Splitting two topics into two videos** when one video kept ending abruptly.
+- **Backstory at the end.** Open on the thing, explain why afterwards.
+- **An on-screen correction** when they misspoke a fact and asked for it.
 
 ## What users hate
 
@@ -172,12 +176,12 @@ Each of these was tried and rejected. Don't try them again without being asked.
 | Editing from an English translation of Bangla | "are you having trouble understanding bangla?" | Bangla fine-tune, read the original |
 | Best-of bits in shuffled order | "no story line just random clips", "random collage of words" | One topic, story arc, continuous stretches |
 | Picking moments by keywords or energy | "understand the video, what information I am trying to convey, understand the emotions" | Brief first: message and emotion per stretch |
-| Cropping the screen for 9:16 | "i want to see the entire computer screen" | Stacked layout, full screen |
-| A crop that cut the face | "bad framing… is cutting" | Check a frame of every layout |
+| Cropping the screen or the face | "i want to see the entire computer screen" | Never crop the recording |
 | Music louder than the voice | "background music too loud… make my voice higher" | Demucs, music 24 dB under, -14 LUFS |
 | Ending on the start of the next topic | "again abruptly cut in end" | End on the resolution; split topics into separate videos |
 | Dropping substance to hit 3:00 | "3 mins is not a hard and fast rule, the content needs to be good" | Length is a guide |
-| Opening on backstory | "it is giving the backstory, why dont we take it to the end" | Open on the thing itself |
+| Opening on backstory | "it is giving the backstory, why dont we take it to the end" | Open on the thing itself, backstory before the resolution |
+| Showing editor typing as "using the terminal" | "i did not mean using vim" | Show the shell commands: folder, clone, files, then the editor |
 | Leaving in permission prompts and waiting | "get rid of that part" | Cut waiting; jump-cut the doing |
 
 ## Keeping this skill current
