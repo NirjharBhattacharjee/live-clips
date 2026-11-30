@@ -111,7 +111,13 @@ A target such as 3:00 is a guide, not a cap. Content first. To get shorter, drop
 
 ## 8. Shorts
 
-Not yet covered. If asked for shorts, say so and agree the layout with the streamer first; the one fixed rule so far is that the whole screen stays visible.
+Reels and shorts, as the streamer asked for them (a first batch made the other way "was neither funny nor engaging"):
+- **Under 50 s, only the hook and the conclusion** of one story. Skip the middle; each piece is still a whole sentence cut in a real pause.
+- **Layout:** 1080x1920, a crop of the busiest part of the screen on top (the drawing, the poll, the game; chosen per clip from frames), the webcam cropped round the face below. This replaces the older "whole screen stays visible" rule for reels.
+- **Voice clearly heard:** the Demucs voice-forward mix, the voice gently compressed, two-pass loudnorm to -14 LUFS.
+- Pick stories with a payoff: a funny confession, a scare, a strong opinion. Not explanations.
+
+Word times from long Whisper windows drift by up to 10 s on Bangla. Before cutting, split each stretch at real pauses and transcribe every phrase on its own (whisper-server with the Bangla model is fast); place edges on those phrase times.
 
 ## 9. Packaging
 
