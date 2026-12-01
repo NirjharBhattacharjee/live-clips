@@ -122,13 +122,7 @@ Word times from long Whisper windows drift by up to 10 s on Bangla. Before cutti
 ## 9. Packaging
 
 For each video:
-- **Thumbnail:**
-  - **Size:** 1280×720 by default, 3840×2160 when asked for 4K. Always deliver a JPG under 2 MB for upload (YouTube's limit) next to the full-size PNG.
-  - **Background:** the subject of the video and nothing else. If the streamer has a graphic for the thing they built (a title screen, a logo card), put it behind them as it is. Don't add tiles, mock-ups or panels.
-  - **Text:** none unless asked. "Keep it clean" means no text.
-  - **The person:** a modest pose: seated, calm, looking at the camera, mouth closed, eyes visible. Never an open-mouth, mid-word or flailing frame. Use the streamer's own photos or frames only. A short phone clip they hand over is a good source: sample one frame a second, pick a calm one, then take the sharpest frame near it (Laplacian variance on the face crop). Their mic in shot is fine.
-  - **Cutout:** no white sticker border. Smooth the alpha (erode about 1 px and blur about 1.5 px per 1280 px of width) and fade any straight edge where the frame cut them off. A very faint glow in the background's accent colour (about 25% opacity) separates them from the background.
-  - **Colours:** take the palette from the background graphic, not a generic style.
+- **Thumbnail:** follow the `stream-thumbnails` skill in `thumbnails/` (the streamer's real face, the real thing the video is about round it, one line of text). 1280×720, delivered as a JPG under 2 MB.
 - **Title:** what happens, in their voice and in the Bangla-English mix they actually speak. A form they chose: a question hook plus the plain subject, "<Thing> কী?? My <plain description>", with the question word in Bangla. Bangla words in Bangla script, English words in English ("কিভাবে আমি কোটি টাকার Project Ideas Discover করি"), never English transliterated into Bangla script. "Title" means the YouTube title, never thumbnail text.
 - **Description:** short. One or two lines on what the video shows, then a first-person bio paragraph (who they are, where they live, what they're building), a link to their GitHub profile, and three or four hashtags. Fix spelling, soften claims about unfinished work ("set to disrupt", not "will disrupt"), and say what you changed. Chapters only on long walkthroughs, from the arc, with times measured on the finished file. Get the GitHub URL with `gh api user -q .html_url`; never guess it.
 - Write them to `<out>/titles-descriptions.md`, and copy `arcs.md` next to the videos.
@@ -175,7 +169,7 @@ Add to this list every time something is approved.
 - **Finishing the sentence before a requested cut point.** When they name a time, start at the next sentence boundary after it, not on the exact second.
 - **Backstory at the end.** Open on the thing, explain why afterwards.
 - **An on-screen correction** when they misspoke a fact and asked for it.
-- **A clean thumbnail:** their own project graphic behind them and nothing else, a calm seated frame, no text, smooth edges, a very faint accent-coloured glow.
+- **One thumbnail pattern for every video:** their real face from a reaction clip, the real thing the video is about round it, and a white English setup with a Bangla punch word in a cyan box. See `thumbnails/SKILL.md`.
 - **A Bangla-English question title** ("<Thing> কী?? …") and a short description that ends with their bio and GitHub link.
 - **One folder per upload** with the video, the thumbnail and paste-ready text.
 
@@ -199,12 +193,8 @@ Each of these was tried and rejected. Don't try them again without being asked.
 | Opening on backstory | "it is giving the backstory, why dont we take it to the end" | Open on the thing itself, backstory before the resolution |
 | Showing editor typing as "using the terminal" | "i did not mean using vim" | Show the shell commands: folder, clone, files, then the editor |
 | Leaving in permission prompts and waiting | "get rid of that part" | Cut waiting; jump-cut the doing |
-| Thumbnail frame with mouth open or arm up | "a modest sitting position where my mouth is not open" | Calm seated frame, mouth closed, eyes visible |
-| Thumbnail with invented agent tiles and a headline | "i need dev team behind nothing else" | Their own project graphic behind them, nothing added |
-| White sticker outline round the cutout | "can you not put white border please" | No border |
-| Hard cutout edges | "smooth the edges" | Erode and blur the alpha, fade straight crop edges |
-| A strong glow | "a suble green halo on very subtle" | About 25% opacity, in the background's accent colour |
-| Putting the title on the thumbnail | "No, keep it clean" | The title goes in YouTube, not on the image |
+
+Thumbnail rejections are in `thumbnails/SKILL.md`.
 
 ## Keeping this skill current
 

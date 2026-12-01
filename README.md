@@ -16,6 +16,14 @@ git clone https://github.com/NirjharBhattacharjee/live-clips ~/.claude/skills/li
 
 Then ask Claude Code to "cut clips from my stream" or run `/live-clips`.
 
+The thumbnail skill lives in the same repo. Link it so Claude Code finds it:
+
+```bash
+ln -s ~/.claude/skills/live-clips/thumbnails ~/.claude/skills/stream-thumbnails
+```
+
+Then ask for "thumbnails for these videos" or run `/stream-thumbnails`.
+
 Needs ffmpeg and the mockingbird MCP. Bangla transcription and music separation each need a one-time setup, described in [SKILL.md](SKILL.md).
 
 ## What's in it
@@ -25,6 +33,7 @@ Needs ffmpeg and the mockingbird MCP. Bangla transcription and music separation 
 - `scripts/snap.py`: snap rough clip ranges onto sentence pauses, trim dead air, write mockingbird projects. `snap.py --test` checks it.
 - `scripts/stack_short.sh`: parked. A 9:16 stack with the full screen on top and the webcam below, kept for when shorts are covered.
 - `scripts/demucs_mix.sh`: pull stream music down under the voice and set -14 LUFS.
+- [thumbnails/](thumbnails/SKILL.md): the `stream-thumbnails` skill. One thumbnail pattern (real face, the real thing the video is about, a white English setup and a Bangla punch word in a cyan box), with a kit that renders it: `setup.sh`, `tools/face.sh`, `kit/`.
 - [SUMMARY.md](SUMMARY.md): the editing session the skill came from.
 
 ## How it was learned

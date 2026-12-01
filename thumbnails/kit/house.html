@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset=utf-8>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>html,body{margin:0;background:transparent;overflow:hidden} canvas{display:block}</style></head><body>
+<script type=module>
+// house.html : a moonlit haunted house, modelled and lit in three.js with real cast shadows. Rendered once to house.png.
+import * as THREE from 'three';
+
+const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(window.devicePixelRatio || 1); r.setSize(1280, 720); document.body.append(r.domElement);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x1b1740, .016);
+const cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 400); cam.position.set(0, 1.2, 25.5); cam.lookAt(0, 5.2, 0);
+
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+function tex(draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t;
+}
+const siding = x => { x.fillStyle = '#5f5a7c'; x.fillRect(0, 0, 256, 256);          // weathered clapboard
+  for (let i = 0; i < 16; i++) { x.fillStyle = 'rgba(0,0,0,.42)'; x.fillRect(0, i * 16, 256, 3); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, i * 16 + 3, 256, 2); }
+  for (let i = 0; i < 520; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * .16})`; x.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 3, 8 + rnd() * 46); }
+  for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(20,30,20,${rnd() * .2})`; x.beginPath(); x.arc(rnd() * 256, rnd() * 256, 6 + rnd() * 18, 0, 7); x.fill(); } };
+const shingles = x => { x.fillStyle = '#2a2740'; x.fillRect(0, 0, 256, 256);
+  for (let j = 0; j < 12; j++) for (let i = -1; i < 9; i++) { x.fillStyle = `rgba(${8 + rnd() * 30},${6 + rnd() * 26},${28 + rnd() * 34},.9)`; x.fillRect(i * 32 + (j % 2) * 16 + 1, j * 22 + 1, 30, 20); } };
+const wallMat = (w, h) => new THREE.MeshStandardMaterial({ map: tex(siding, w / 3.2, h / 3.2), roughness: .92 });
+const roofMat = (w, h) => new THREE.MeshStandardMaterial({ map: tex(shingles, w / 3, h / 3), roughness: .8 });
+const dark = new THREE.MeshStandardMaterial({ color: 0x121019, roughness: .9 });
+const trim = new THREE.MeshStandardMaterial({ color: 0x1c1930, roughness: .8 });
+const add = (g, m, x, y, z, rot) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rot) o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; house.add(o); return o; };
+const house = new THREE.Group(); scene.add(house);
+
+const box = (w, h, d, x, y, z, m = wallMat(w, h)) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z);
+function gable(w, h, len, x, y, z, along = 'x') {   // a triangular roof prism, ridge along x or z, overhanging the walls
+  const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(([a, b]) => new THREE.Vector2(a, b)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false }); g.translate(0, 0, -len / 2);
+  return add(g, roofMat(len, h * 1.6), x, y, z, along === 'x' ? [0, Math.PI / 2, 0] : [0, 0, 0]);
+}
+const glass = new THREE.MeshStandardMaterial({ color: 0x1a2148, roughness: .12, metalness: .7 });
+const lit = c => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: c, emissiveIntensity: c === RED ? 1.5 : 1.25 });
+function win(x, y, z, glow, w = .95, h = 1.65) {
+  add(new THREE.BoxGeometry(w + .28, h + .28, .16), trim, x, y, z);
+  add(new THREE.PlaneGeometry(w, h), glow ? lit(glow) : glass, x, y, z + .09).castShadow = false;
+  add(new THREE.BoxGeometry(.07, h, .05), trim, x, y, z + .11); add(new THREE.BoxGeometry(w, .07, .05), trim, x, y + .12, z + .11);
+  if (glow) { const l = new THREE.PointLight(glow, glow === RED ? 30 : 13, glow === RED ? 9 : 6.5, 1.8); l.position.set(x, y, z + 1.1); house.add(l); }
+}
+const WARM = 0xffa23f, RED = 0xff1428;
+
+// main block, tower and front wing
+box(13.4, 4.5, 5.6, 0, 2.25, 0); gable(6.6, 2.7, 14.4, 0, 4.5, 0);
+box(2.9, 6.9, 2.9, -7.3, 3.45, 1.5).rotation.z = .012;
+add(new THREE.ConeGeometry(2.55, 3.3, 4, 1), roofMat(4, 4), -7.3, 8.55, 1.5, [0, Math.PI / 4, .02]);
+add(new THREE.CylinderGeometry(.03, .06, 1.2, 6), dark, -7.3, 10.6, 1.5);
+box(4.3, 5.5, 4.2, 6.1, 2.75, 1.7); gable(5.1, 2.5, 4.9, 6.1, 5.5, 1.7, 'z');
+add(new THREE.CircleGeometry(.5, 32), glass, 6.1, 6.35, 3.86);
+box(.9, 2.3, .9, -2.6, 7.0, -.6, trim).rotation.z = .06; box(.8, 1.9, .8, 3.0, 6.7, -1.2, trim).rotation.z = -.04;
+// porch and door
+box(4.6, .22, 2.1, 0, 2.85, 3.7, roofMat(4.6, 2)); [-2, -.7, .7, 2].forEach(x => add(new THREE.CylinderGeometry(.09, .11, 2.75, 10), trim, x, 1.4, 4.55));
+box(4.6, .3, 2.1, 0, .15, 3.7, trim); add(new THREE.BoxGeometry(1.25, 2.25, .1), dark, 0, 1.4, 2.86);
+// windows: mostly dark glass, two warm, one red at the top of the tower
+[-5, -3.2, 3.2].forEach(x => win(x, 1.45, 2.81)); [-5, -3.2, -1.1, 1.1, 3.2].forEach((x, i) => win(x, 3.45, 2.81, i === 1 ? WARM : 0));
+win(-7.3, 5.75, 2.96, RED); win(-7.3, 3.4, 2.96); win(-7.3, 1.3, 2.96);
+win(6.1, 4.0, 3.81, WARM, 1.25, 1.75); win(5.3, 1.45, 3.81); win(6.9, 1.45, 3.81);
+[.42, -.38].forEach(a => add(new THREE.BoxGeometry(1.7, .2, .06), new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 1 }), 5.3, 1.45, 3.95, [0, 0, a]));   // a boarded-up window
+
+// dead trees
+function branch(parent, len, rad, depth) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rad * .62, rad, len, 7), dark); m.position.y = len / 2; m.castShadow = true;
+  const g = new THREE.Group(); g.add(m); parent.add(g);
+  if (depth) for (let i = 0; i < 2 + (rnd() > .55); i++) { const c = branch(g, len * (.58 + rnd() * .2), rad * .6, depth - 1); c.position.y = len * (.6 + rnd() * .4); c.rotation.set((rnd() - .5) * 1.5, rnd() * 6.3, (rnd() - .5) * 1.7); }
+  return g;
+}
+[[-11.3, 2.5, 3.6, .3, .1], [10.8, -1.5, 2.6, .22, -.12], [-13.5, -6, 4.4, .34, .05]].forEach(([x, z, len, rad, lean]) => { const t = branch(scene, len, rad, 4); t.position.set(x, 0, z); t.rotation.z = lean; });
+// broken fence in front
+for (let x = -14; x <= 14; x += .78) { if (rnd() < .16) continue; const h = 1.0 + rnd() * .4;
+  const p = new THREE.Mesh(new THREE.ConeGeometry(.09, h, 4), dark); p.position.set(x + rnd() * .1, h / 2, 7.2); p.rotation.z = (rnd() - .5) * .3; p.castShadow = true; scene.add(p); }
+[.55, .9].forEach(y => { const rail = new THREE.Mesh(new THREE.BoxGeometry(28, .06, .05), dark); rail.position.set(0, y, 7.2); rail.rotation.z = y > .7 ? .008 : -.006; scene.add(rail); });
+
+// ground, moon and light
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x0e0c1c, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const moonTex = await new THREE.TextureLoader().loadAsync('dl/nasa/moon.jpg'); moonTex.colorSpace = THREE.SRGBColorSpace;
+const moon = new THREE.Mesh(new THREE.SphereGeometry(7.2, 64, 64), new THREE.MeshBasicMaterial({ map: moonTex, color: 0xf3ecff, fog: false })); moon.position.set(12.5, 27.5, -60); moon.rotation.y = -1.9; scene.add(moon);
+const moonlight = new THREE.DirectionalLight(0xa9bcff, 3.0); moonlight.position.set(13, 17, -16); moonlight.castShadow = true;
+moonlight.shadow.mapSize.set(2048, 2048); Object.assign(moonlight.shadow.camera, { left: -26, right: 26, top: 22, bottom: -8, near: 1, far: 80 }); moonlight.shadow.bias = -.0006; scene.add(moonlight);
+const fill = new THREE.DirectionalLight(0x5f6ee0, .62); fill.position.set(-9, 7, 20); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0x2c3380, 0x05040a, .8));
+r.render(scene, cam); document.title = 'done';
+</script></body></html>
